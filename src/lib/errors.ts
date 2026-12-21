@@ -1,0 +1,49 @@
+/**
+ * Veritabanı fonksiyonlarının fırlattığı hata kodlarının Türkçe karşılıkları.
+ * Bilinmeyen hatalar kullanıcıya genel bir mesajla gösterilir; ayrıntı sızdırılmaz (OWASP A05).
+ */
+const MESSAGES: Record<string, string> = {
+  not_authenticated: "Oturumun sona ermiş, tekrar giriş yap.",
+  forbidden: "Bu işlem için yetkin yok.",
+  profile_not_found: "Profil bulunamadı.",
+  session_not_found: "Bu seans artık mevcut değil, sayfayı yenile.",
+  session_started: "Bu seans başladı ya da geçti.",
+  not_open_yet: "Bu seans için rezervasyon henüz açılmadı.",
+  session_closed: "Bu seans kapatılmış.",
+  pitch_taken: "Bu saat az önce başkası tarafından alındı. Başka bir saat seç.",
+  active_limit_reached: "Aynı anda alabileceğin en fazla rezervasyon sayısına ulaştın.",
+  invalid_player_name: "Her oyuncu için ad ve soyad gir (2–80 karakter).",
+  too_few_players: "Oyuncu sayısı alt sınırın altında.",
+  too_many_players: "Oyuncu sayısı üst sınırı aşıyor.",
+  booking_not_found: "Rezervasyon bulunamadı ya da zaten iptal edilmiş.",
+  booking_not_approved: "Rezervasyon henüz onaylanmadı; dekont onaydan sonra yüklenir.",
+  request_not_found: "İstek bulunamadı; başka bir admin işlem yapmış olabilir. Sayfayı yenile.",
+  cancel_too_late: "İptal süresi geçti.",
+  invalid_name: "Ad ve soyadını gir (3–60 karakter).",
+  phone_required: "Rezervasyon için önce Profil sayfasından telefon numaranı ekle.",
+  invalid_phone: "Telefon numarası geçersiz. Örnek: 0532 123 45 67",
+  name_change_too_soon: "İsmini 30 günde bir değiştirebilirsin.",
+  invalid_message: "Mesaj 1–2000 karakter olmalı.",
+  rate_limited: "Çok sık mesaj gönderdin, biraz sonra tekrar dene.",
+  member_not_found: "Üye bulunamadı.",
+  cannot_demote_self: "Kendi admin yetkini kaldıramazsın.",
+  cannot_delete_self: "Kendi hesabını buradan silemezsin.",
+  invalid_reason: "Sebep 2–200 karakter olmalı.",
+  times_must_be_on_the_hour: "Saatler tam saat olmalı (ör. 17:00).",
+  invalid_hours: "Başlangıç saati bitişten önce olmalı.",
+  invalid_player_range: "En az oyuncu sayısı, en çok oyuncu sayısından büyük olamaz.",
+  invalid_lineup: "Diziliş kaydedilemedi; sayfayı yenileyip tekrar dene.",
+  invalid_receipt: "Dekont JPG, PNG, WEBP ya da PDF olmalı ve 4 MB'ı geçmemeli.",
+  receipt_not_found: "Bu rezervasyon için dekont yok.",
+  upload_failed: "Dosya yüklenemedi. Lütfen tekrar dene.",
+  invalid_subscription: "Bildirim aboneliği kaydedilemedi.",
+  too_many_devices: "En fazla 10 cihazda bildirim açabilirsin.",
+  invalid_input: "Girilen bilgiler geçersiz.",
+};
+
+const GENERIC = "İşlem tamamlanamadı. Lütfen tekrar dene.";
+
+export function messageFor(code: string | null | undefined): string {
+  if (!code) return GENERIC;
+  return MESSAGES[code] ?? GENERIC;
+}

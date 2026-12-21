@@ -1,0 +1,324 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* GTU Halısaha renkleri (tailwind.config.ts ile aynı). CSS'te yazılan bileşenler bunları kullanır. */
+:root {
+  color-scheme: dark;
+  --pitch-950: #0e1712;
+  --pitch-900: #132019;
+  --pitch-800: #1a2b21;
+  --pitch-700: #24392c;
+  --line: rgba(230, 233, 223, 0.1);
+  --line-strong: rgba(230, 233, 223, 0.18);
+  --chalk: #e4e8de;
+  --chalk-2: #aeb8a8;
+  --chalk-3: #7d8a79;
+  --turf: #a9c964;
+  --turf-ink: #172414;
+  --turf-soft: rgba(169, 201, 100, 0.14);
+  --armband: #cdaa5e;
+  --armband-soft: rgba(205, 170, 94, 0.14);
+  --card: #c9705e;
+}
+
+body {
+  @apply font-sans text-chalk antialiased;
+  background-color: var(--pitch-950);
+}
+
+/* Saha fotoğrafı: sabit, hafif bulanık ve koyulaştırılmış (yazılar öne çıksın).
+   iOS'ta background-attachment: fixed sorunlu olduğu için ::before. Telefonda dikey sürüm.
+   Fotoğraf: Bence Balla-Schottner, Unsplash. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12px; /* bulanıklığın kenarda açık şerit bırakmaması için */
+  z-index: -1;
+  background:
+    linear-gradient(rgba(14, 23, 18, 0.62), rgba(14, 23, 18, 0.8)),
+    url("/bg-pitch.jpg") center / cover no-repeat;
+  filter: blur(3px) saturate(0.85);
+}
+
+@media (orientation: portrait) {
+  body::before {
+    background:
+      linear-gradient(rgba(14, 23, 18, 0.62), rgba(14, 23, 18, 0.8)),
+      url("/bg-pitch-portrait.jpg") center / cover no-repeat;
+  }
+}
+
+/* Saat ve tarih seçicilerin ikonları koyu temaya uysun. */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 2px;
+}
+
+/* "Senin rezervasyonun": diğer satırlarla aynı ince kenar, solda altın şerit (kaptan bandı).
+   Altın sadece şerit ve "Saha senin" yazısında; tam çerçeve ve altın zemin yeşil düğmelerle yarışıyordu. */
+.slot-mine {
+  border: 1px solid var(--line);
+  box-shadow: inset 4px 0 0 var(--armband);
+  background: rgba(19, 32, 25, 0.86);
+}
+
+/* ---- Gün seçici: forma sırtı ---- */
+.jchip {
+  all: unset;
+  cursor: pointer;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+  scroll-snap-align: center;
+}
+.jchip svg {
+  width: 84px;
+  height: 91px;
+  overflow: visible;
+  transition: transform 0.15s ease;
+}
+.jchip:hover svg {
+  transform: translateY(-2px);
+}
+.jchip:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.jchip-num {
+  font-family: var(--font-display);
+}
+.jchip-month {
+  font-size: 14px;
+  color: var(--chalk-3);
+}
+.jchip.is-selected .jchip-month {
+  color: var(--turf);
+}
+.jchip-today {
+  position: absolute;
+  bottom: -9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--chalk-2);
+}
+@media (max-width: 640px) {
+  .jchip,
+  .jchip svg {
+    width: 58px;
+  }
+  .jchip svg {
+    height: 63px;
+  }
+  .jchip-month {
+    font-size: 12px;
+  }
+}
+
+/* ---- Diziliş: langırt masası (components/lineup/FoosballTable.tsx, hesaplanmış SVG) ---- */
+.fb-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  margin: 0 auto;
+}
+.fb-fig,
+.fb-rod,
+.fb-ball {
+  cursor: pointer;
+  outline: none;
+}
+.fb-rod {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fb-rod:active {
+  cursor: grabbing;
+}
+.fb-ball {
+  cursor: grab;
+  touch-action: none;
+}
+.fb-ball:active {
+  cursor: grabbing;
+}
+.fb-goal {
+  pointer-events: none;
+  animation: fb-goal-pop 0.35s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes fb-goal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.fb-rod:hover .fb-grip,
+.fb-rod:focus-visible .fb-grip {
+  stroke: #6b6b65;
+}
+.fb-fig .fb-sprite {
+  transition: filter 0.15s ease;
+}
+.fb-fig:hover .fb-sprite,
+.fb-fig.is-target .fb-sprite {
+  filter: brightness(1.1);
+}
+.fb-fig:focus-visible .fb-ring {
+  opacity: 1;
+}
+
+/* ---- Diziliş: saha modu (components/lineup/SahaKatmani.tsx) ----
+   Oyuncular sayfanın arka planındaki sahanın üstüne dizilir; arka plan bu modda netleşir.
+   Konum hesabı arka planın `cover` yerleşimine dayanır: inset 0 olmalı (bulanıklık payı yok). */
+body.saha-modu::before {
+  inset: 0;
+  filter: saturate(0.95);
+  background:
+    linear-gradient(rgba(14, 23, 18, 0.14), rgba(14, 23, 18, 0.34)),
+    url("/bg-pitch.jpg") center / cover no-repeat;
+}
+@media (orientation: portrait) {
+  body.saha-modu::before {
+    background:
+      linear-gradient(rgba(14, 23, 18, 0.14), rgba(14, 23, 18, 0.34)),
+      url("/bg-pitch-portrait.jpg") center / cover no-repeat;
+  }
+}
+body.saha-modu .dizilis-baslik {
+  display: none;
+}
+.saha-katman {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.saha-katman .pv-man {
+  pointer-events: auto;
+}
+.saha-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 20px));
+  z-index: 30;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-radius: 18px;
+  background: rgba(19, 32, 25, 0.9);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--line-strong);
+}
+.saha-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  max-height: min(68vh, 640px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(14, 23, 18, 0.94);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--line-strong);
+}
+.pv-man {
+  all: unset;
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pv-shirt {
+  width: clamp(30px, 8.5vw, 42px);
+  height: clamp(30px, 8.5vw, 42px);
+  display: block;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.pv-name {
+  position: absolute;
+  top: 100%;
+  margin-top: 1px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--chalk);
+  background: rgba(14, 23, 18, 0.78);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.pv-man:hover .pv-shirt,
+.pv-man.is-target .pv-shirt {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)) brightness(1.08);
+}
+.pv-man.is-picked .pv-shirt {
+  filter: drop-shadow(0 0 5px var(--armband)) drop-shadow(0 0 2px var(--armband));
+}
+.pv-man.is-picked .pv-name {
+  color: var(--armband);
+}
+.pv-man:focus-visible .pv-shirt {
+  outline: 2px solid var(--turf);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (min-width: 640px) {
+  .pv-name {
+    font-size: 13px;
+  }
+}
+
+/* ---- Yönetim → İstatistik grafikleri (components/admin/StatsView.tsx) ---- */
+.st-bar > div {
+  transition: opacity 0.12s ease;
+}
+.st-chart:hover .st-bar > div {
+  opacity: 0.55;
+}
+.st-chart .st-bar:hover > div {
+  opacity: 1;
+}
+.st-cell {
+  display: block;
+}
+.st-cell:hover {
+  outline: 1.5px solid var(--chalk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
