@@ -25,7 +25,7 @@ npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVA
    - `RESEND_API_KEY`, `MAIL_FROM`, `FEEDBACK_RECIPIENTS`
    - `NEXT_PUBLIC_APP_URL` = `https://alanadin.com` (sonunda `/` yok)
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:...`)
-4. Deploy. `vercel.json` sunucu bölgesini Frankfurt (`fra1`) yapar; Supabase projen başka bölgedeyse `regions` satırını ona göre değiştir.
+4. Deploy. `vercel.json` sunucu bölgesini Dublin (`dub1`, Supabase eu-west-1 ile aynı yer) yapar; Supabase projen başka bölgedeyse `regions` satırını ona göre değiştir.
 
 ## 4. Alan adı
 
