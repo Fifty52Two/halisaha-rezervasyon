@@ -101,3 +101,4 @@ GitHub'da çıkan **Compare & pull request** ile PR açılır. CI yeşil olunca 
 Geliştirici notları için `CLAUDE.md`, güvenlik tasarımı için `SECURITY.md`.
 
 Arka plan fotoğrafı: Bence Balla-Schottner, [Unsplash](https://unsplash.com) (Unsplash lisansı).
+# halisaha-rezervasyon
