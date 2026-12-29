@@ -1,6 +1,7 @@
 import "server-only";
 import { sendNotification, setVapidDetails } from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PUSH_HOST } from "@/lib/validation";
 
 /**
  * Web bildirimi (Web Push, VAPID). Abonelikler push_subscriptions tablosunda; tabloyu sadece
@@ -40,12 +41,13 @@ async function send(target: { admins: true } | { userId: string }, payload: Push
   }
   if (userIds.length === 0) return 0;
 
-  const { data: subs, error } = await db
+  const { data: rows, error } = await db
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
     .in("user_id", userIds);
   if (error) throw new Error(error.message);
-  if (!subs || subs.length === 0) return 0;
+  const subs = (rows ?? []).filter((s) => PUSH_HOST.test(s.endpoint as string));
+  if (subs.length === 0) return 0;
 
   const body = JSON.stringify(payload);
   const results = await Promise.allSettled(
@@ -53,7 +55,7 @@ async function send(target: { admins: true } | { userId: string }, payload: Push
       sendNotification(
         { endpoint: s.endpoint as string, keys: { p256dh: s.p256dh as string, auth: s.auth as string } },
         body,
-        { TTL: 6 * 3600, urgency: "high" }
+        { TTL: 6 * 3600, urgency: "high", timeout: 5000 }
       )
     )
   );

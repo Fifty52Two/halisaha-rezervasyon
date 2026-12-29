@@ -126,63 +126,103 @@ textarea {
   }
 }
 
-/* ---- Diziliş: langırt masası (components/lineup/FoosballTable.tsx, hesaplanmış SVG) ---- */
-.fb-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 80vh;
+/* ---- Diziliş: 3B langırt masası (components/lineup/FoosballTable.tsx) ---- */
+.fb-table {
+  position: relative;
   margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-.fb-fig,
-.fb-rod,
+.fb-table canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Masanın yere düşen gölgesi alt kenarda yumuşak bitsin */
+  -webkit-mask-image: linear-gradient(#000 95%, transparent);
+  mask-image: linear-gradient(#000 95%, transparent);
+  touch-action: pan-y; /* yana sürükleme çubuğu kaydırır, dikey sürükleme sayfayı */
+}
+.fb-table canvas,
+.fb-name {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.fb-table.is-ready canvas,
+.fb-table.is-ready .fb-name {
+  opacity: 1;
+}
+.fb-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none; /* dokunuşu tuval işler; düğme klavye ve ekran okuyucu için */
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0 0.42em;
+  border-radius: 5px;
+  color: var(--chalk);
+  background: rgba(12, 19, 15, 0.74);
+}
+.fb-name.is-picked {
+  color: #1d1606;
+  background: #e3bc62;
+}
+.fb-name.is-empty {
+  color: var(--chalk-2);
+}
 .fb-ball {
-  cursor: pointer;
-  outline: none;
-}
-.fb-rod {
-  cursor: grab;
-  touch-action: pan-y;
-}
-.fb-rod:active {
-  cursor: grabbing;
-}
-.fb-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
   cursor: grab;
   touch-action: none;
 }
 .fb-ball:active {
   cursor: grabbing;
 }
+/* Seçim satırı ekranın altında asılı durur: masa oynamaz, uzun sayfada da görünür. */
+.fb-secim {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 20px));
+  z-index: 30;
+  background: rgba(19, 32, 25, 0.95);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--line-strong);
+}
 .fb-goal {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
   pointer-events: none;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(48px, 12vw, 92px);
+  line-height: 0.9;
+  color: #e3bc62;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.6);
   animation: fb-goal-pop 0.35s ease-out;
-  transform-box: fill-box;
-  transform-origin: center;
+}
+.fb-goal span {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.34em;
+  color: var(--chalk);
 }
 @keyframes fb-goal-pop {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: translate(-50%, -50%) scale(0.6);
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.fb-rod:hover .fb-grip,
-.fb-rod:focus-visible .fb-grip {
-  stroke: #6b6b65;
-}
-.fb-fig .fb-sprite {
-  transition: filter 0.15s ease;
-}
-.fb-fig:hover .fb-sprite,
-.fb-fig.is-target .fb-sprite {
-  filter: brightness(1.1);
-}
-.fb-fig:focus-visible .fb-ring {
-  opacity: 1;
 }
 
 /* ---- Diziliş: saha modu (components/lineup/SahaKatmani.tsx) ----

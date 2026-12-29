@@ -27,7 +27,7 @@ export default function NameForm({ currentName, lockedUntil }: { currentName: st
         minLength={2}
         maxLength={60}
         disabled={lockedUntil !== null}
-        hint={lockedUntil ? `İsmini ${lockedUntil} tarihinden sonra değiştirebilirsin.` : "Ad ve soyadını gir; 30 günde bir değiştirebilirsin."}
+        hint={lockedUntil ? `İsmini ${lockedUntil} tarihinden sonra değiştirebilirsin.` : undefined}
       />
       {result && <Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice>}
       <Button type="submit" variant="secondary" disabled={pending || lockedUntil !== null}>

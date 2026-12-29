@@ -20,7 +20,10 @@ export default function ResetPasswordPage() {
     }
     setError(null);
     startTransition(async () => {
-      const result = await resetPassword({ password });
+      const result = await resetPassword({
+        password,
+        tokenHash: new URLSearchParams(window.location.search).get("token_hash"),
+      });
       if (result.ok) setDone(result.message ?? "Şifren güncellendi.");
       else setError(result.error);
     });

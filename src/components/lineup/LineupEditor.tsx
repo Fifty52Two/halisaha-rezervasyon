@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveLineup } from "@/lib/actions/lineup";
@@ -13,9 +15,14 @@ import {
   type Lineup,
 } from "@/lib/lineup";
 import { Button, Notice } from "@/components/ui";
-import FoosballTable, { FoosMan } from "./FoosballTable";
 import SahaKatmani, { usePortrait } from "./SahaKatmani";
 import type { Player } from "@/types";
+
+// 3B masa (three.js) yalnızca langırt görünümü açılınca iner; sunucuda çizilmez.
+const FoosballTable = dynamic(() => import("./FoosballTable"), {
+  ssr: false,
+  loading: () => <div className="min-h-[60vh]" aria-busy="true" />,
+});
 
 type Selection = { kind: "slot"; team: 0 | 1; index: number } | { kind: "bench"; seat: number } | null;
 
@@ -24,6 +31,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "foosball", label: "Langırt" },
   { id: "pitch", label: "Saha" },
 ];
+const TEAM_IMAGES = ["/oyuncu-yelekli.webp", "/oyuncu-yeleksiz.webp"] as const;
 const VIEW_KEY = "gtu-dizilis-gorunum";
 
 /**
@@ -222,12 +230,7 @@ export default function LineupEditor({
         </Button>
       </div>
     </>
-  ) : (
-    <p className="text-sm text-chalk-2">
-      İki oyuncuya sırayla dokun, yer değiştirsinler (takımlar arasında da).
-      {view === "foosball" ? " Çubukları kolundan sürükleyip kaydır, dokunup çevir; topu da sürükleyebilirsin." : ""}
-    </p>
-  );
+  ) : null;
 
   const teamCards = lineup.teams.map((team, ti) => {
     const options = formationsFor(team.slots.length - 1);
@@ -236,7 +239,7 @@ export default function LineupEditor({
       <section key={ti} className="rounded-2xl bg-glass p-4 ring-1 ring-line backdrop-blur-md">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <FoosMan team={ti as 0 | 1} className="shrink-0" />
+            <Image src={TEAM_IMAGES[ti]} alt="" width={30} height={60} unoptimized className="shrink-0" />
             <div className="min-w-0">
               <h2 className="font-bold leading-tight">{TEAM_NAMES[ti]}</h2>
               <p className="text-xs text-chalk-2">
@@ -397,9 +400,10 @@ export default function LineupEditor({
               {copiedNotice}
             </div>
           )}
-          <div className="flex min-h-[44px] items-center justify-between gap-2 px-1">{selectionBar}</div>
           {result && <Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice>}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+          {/* Seçim yapılınca düğmelerin yerini seçim satırı alır: çubuğun boyu, dolayısıyla oyuncuların yeri oynamaz. */}
+          {selectionBar && <div className="flex min-h-9 items-center justify-between gap-2 px-1">{selectionBar}</div>}
+          <div className={selectionBar ? "hidden" : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"}>
             {viewToggle}
             {compactSave}
             <Button
@@ -430,11 +434,11 @@ export default function LineupEditor({
       <div className="space-y-3">
         <div className="mx-auto w-fit">{viewToggle}</div>
         <div className="px-1 sm:px-4">
-          <FoosballTable lineup={lineup} names={names} picked={picked} hasSelection={selected !== null} onSlot={onSlot} />
+          <FoosballTable lineup={lineup} names={names} picked={picked} onSlot={onSlot} />
         </div>
-        <div className="flex min-h-[56px] flex-wrap items-center justify-between gap-2 rounded-2xl bg-glass px-4 py-3 ring-1 ring-line backdrop-blur-md">
-          {selectionBar}
-        </div>
+        {selectionBar && (
+          <div className="fb-secim flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">{selectionBar}</div>
+        )}
       </div>
 
       {/* Sağ: takımlar, yedekler, eylemler */}

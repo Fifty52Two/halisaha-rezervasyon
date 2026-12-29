@@ -102,8 +102,9 @@ export function setAdmin(client: SupabaseClient, userId: string, isAdmin: boolea
   return callRpc<null>(client, "admin_set_admin", { p_user_id: userId, p_is_admin: isAdmin });
 }
 
+/** Silinecek üyenin dekont dosyalarının yollarını döndürür. */
 export function prepareDelete(client: SupabaseClient, userId: string) {
-  return callRpc<null>(client, "admin_prepare_delete", { p_user_id: userId });
+  return callRpc<string[] | null>(client, "admin_prepare_delete", { p_user_id: userId });
 }
 
 export async function fetchDay(client: SupabaseClient, date: string): Promise<AdminSession[]> {

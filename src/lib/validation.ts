@@ -32,7 +32,7 @@ export const phoneSchema = z
   .transform((s, ctx) => {
     const n = normalizePhone(s);
     if (n === null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "invalid_phone" });
+      ctx.addIssue({ code: "custom", message: "invalid_phone" });
       return z.NEVER;
     }
     return n === "" ? null : n;
@@ -42,12 +42,18 @@ export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 // Bcrypt 72 bayttan sonrasını yok sayar; üst sınır bu yüzden 72.
 export const passwordSchema = z.string().min(8).max(72);
 export const otpSchema = z.string().regex(/^\d{6,8}$/);
+/** Şifre sıfırlama e-postasındaki tek kullanımlık anahtar. */
+export const tokenHashSchema = z.string().max(300).regex(/^[\w-]{10,}$/);
 export const messageSchema = z.string().trim().min(1).max(2000);
 export const subjectSchema = z.string().trim().min(2).max(120);
 
+/** Tarayıcıların gerçek bildirim servisleri. Sunucu bu adrese istek attığı için başka hiçbir adres kabul edilmez (SSRF). */
+export const PUSH_HOST =
+  /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com|([a-z0-9-]+\.)*push\.apple\.com)\//;
+
 /** Tarayıcının PushSubscription.toJSON() çıktısı. */
 export const pushSubscriptionSchema = z.object({
-  endpoint: z.string().url().startsWith("https://").max(1000),
+  endpoint: z.string().max(1000).url().regex(PUSH_HOST),
   keys: z.object({
     p256dh: z.string().min(20).max(200),
     auth: z.string().min(8).max(100),

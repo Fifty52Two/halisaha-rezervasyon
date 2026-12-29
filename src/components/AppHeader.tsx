@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { logout } from "@/lib/actions/auth";
+import { unsubscribePush } from "@/lib/actions/push";
 import SoccerBall from "@/components/SoccerBall";
 import FeedbackButton from "@/components/FeedbackButton";
 import { CalendarIcon, ClipboardIcon, CloseIcon, MenuIcon, ShieldIcon, UserIcon } from "@/components/icons";
@@ -13,6 +14,19 @@ const LINKS = [
   { href: "/reservations", label: "Rezervasyonlarım", Icon: ClipboardIcon },
   { href: "/profile", label: "Profil", Icon: UserIcon },
 ];
+
+/** Çıkışta bu cihazın bildirimi de kapanır: ortak bilgisayarda sonraki kişi eskisinin bildirimlerini görmesin. */
+async function leave() {
+  const dropPush = async () => {
+    const reg = await navigator.serviceWorker?.getRegistration("/");
+    const sub = await reg?.pushManager?.getSubscription();
+    if (!sub) return;
+    await unsubscribePush({ endpoint: sub.endpoint });
+    await sub.unsubscribe();
+  };
+  await Promise.race([dropPush().catch(() => undefined), new Promise((done) => setTimeout(done, 2500))]);
+  await logout();
+}
 
 /**
  * Tenis sitesiyle aynı düzen: tam genişlik; menü düğmesi en solda, başlık ortada,
@@ -99,7 +113,7 @@ export default function AppHeader({ name, isAdmin }: { name: string; isAdmin: bo
             </ul>
             <div className="mt-auto border-t border-line px-2 pt-4">
               <p className="mb-1 truncate text-sm text-chalk-2">{name}</p>
-              <form action={logout}>
+              <form action={leave}>
                 <button type="submit" className="font-semibold text-card hover:underline">
                   Çıkış yap
                 </button>

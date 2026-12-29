@@ -18,6 +18,7 @@ import {
 import { getMailer } from "@/lib/email/mailer";
 import { messageFor } from "@/lib/errors";
 import { pushToUser } from "@/lib/push";
+import { removeReceipt } from "@/lib/receipts";
 import { dateLong, sessionRange } from "@/lib/time";
 import {
   dateSchema,
@@ -88,12 +89,14 @@ export async function deleteMember(input: { userId: string }): Promise<ActionRes
   if (!userId.success) return invalid();
   return withAdmin(async (client) => {
     // Yetki + kendini silme kontrolü + log veritabanında; silme işlemi secret key ile.
-    await adminData.prepareDelete(client, userId.data);
+    const receipts = await adminData.prepareDelete(client, userId.data);
     const { error } = await createAdminClient().auth.admin.deleteUser(userId.data);
     if (error) {
       console.error("Kullanıcı silinemedi:", error.message);
       return { ok: false, error: "Üye silinemedi. Lütfen tekrar dene." };
     }
+    // Dekontlar kişisel veri: hesapla birlikte dosyalar da silinir.
+    await Promise.all((receipts ?? []).map(removeReceipt));
     return { ok: true, message: "Üye silindi." };
   });
 }

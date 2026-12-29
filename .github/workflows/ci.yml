@@ -32,4 +32,4 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
       # Canlıda çalışan paketlerde kritik açık varsa kırmızı yanar.
-      - run: npm audit --omit=dev --audit-level=critical
+      - run: npm audit --omit=dev --audit-level=high

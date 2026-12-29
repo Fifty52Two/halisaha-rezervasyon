@@ -15,6 +15,9 @@ const body = Atkinson_Hyperlegible({
   variable: "--font-body",
 });
 
+// Her sayfa istek anında üretilir: CSP anahtarı (nonce) her istekte farklıdır.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "GTU Halısaha — Saha Rezervasyon",
   description: "GTÜ halı saha seans rezervasyonu",
