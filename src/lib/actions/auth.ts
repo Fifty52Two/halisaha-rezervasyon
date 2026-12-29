@@ -9,6 +9,9 @@ function appUrl(): string {
   return process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 }
 
+/** Aynı adrese son bir dakikada zaten kod gönderilmiş (saatlik genel sınır değil). */
+const codeJustSent = (error: { message: string } | null) => /for security purposes/i.test(error?.message ?? "");
+
 const fail = (error: string): ActionResult => ({ ok: false, error });
 
 export async function login(input: { email: string; password: string }): Promise<ActionResult> {
@@ -20,7 +23,8 @@ export async function login(input: { email: string; password: string }): Promise
   const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: input.password });
   if (error) {
     if (error.message.includes("Email not confirmed")) {
-      return fail("E-posta adresin henüz doğrulanmamış. Gelen kutundaki kodu kullan.");
+      // Supabase bunu ancak şifre doğruysa söyler; kişi kod ekranına döner, oradan yeni kod isteyebilir.
+      redirect(`/verify?email=${encodeURIComponent(email.data)}`);
     }
     // Hesabın var olup olmadığını belli etmeyen tek mesaj (OWASP A07: kullanıcı numaralandırma).
     return fail("E-posta veya şifre hatalı.");
@@ -45,7 +49,7 @@ export async function register(input: { name: string; email: string; phone: stri
     options: { data: { name: name.data, phone: phone.data }, emailRedirectTo: `${appUrl()}/auth/callback` },
   });
 
-  if (error) {
+  if (error && !codeJustSent(error)) {
     if (/rate limit|over_email_send_rate_limit/i.test(error.message)) {
       return fail("Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.");
     }
@@ -56,7 +60,7 @@ export async function register(input: { name: string; email: string; phone: stri
   }
 
   // Adres zaten kayıtlı olsa da aynı sayfaya gidilir; hesabın varlığı belli edilmez (OWASP A07).
-  redirect(`/verify?email=${encodeURIComponent(email.data)}`);
+  redirect(`/verify?email=${encodeURIComponent(email.data)}&sent=1`);
 }
 
 export async function verifyEmail(input: { email: string; token: string }): Promise<ActionResult> {
@@ -66,7 +70,7 @@ export async function verifyEmail(input: { email: string; token: string }): Prom
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email: email.data, token: token.data, type: "signup" });
-  if (error) return fail("Kod hatalı veya süresi dolmuş.");
+  if (error) return fail(`Kod eşleşmedi ya da süresi dolmuş. ${email.data} adresine gelen en son kodu gir.`);
   redirect("/");
 }
 
@@ -75,7 +79,8 @@ export async function resendVerification(input: { email: string }): Promise<Acti
   if (!email.success) return fail("Geçerli bir e-posta adresi gir.");
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({ type: "signup", email: email.data });
-  if (error && /rate limit/i.test(error.message)) return fail("Biraz bekleyip tekrar dene.");
+  // Kod az önce gittiyse aynı yanıt verilir: hem doğrudur hem de hesabın varlığını belli etmez (OWASP A07).
+  if (error && !codeJustSent(error)) return fail("Kod gönderilemedi. Birkaç dakika sonra tekrar dene.");
   return { ok: true };
 }
 

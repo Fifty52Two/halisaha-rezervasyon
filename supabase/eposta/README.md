@@ -8,5 +8,7 @@ Bu e-postaları uygulama değil Supabase gönderir. Dosyanın içeriğini Supaba
 | `2-sifre-sifirlama.html` | Reset password | `Şifreni yenile` |
 | `3-sifre-degisti.html` | Security → Password changed (açılması gerekir) | `Şifren değişti` |
 
+Kod uzunluğu ve süresi: Authentication → Sign In / Providers → Email → **Email OTP length** `6`, **Email OTP expiration** `3600` saniye. Yeni kod istemek öncekini geçersiz kılar.
+
 `{{ ... }}` alanlarını Supabase doldurur, değiştirmeyin. Authentication → URL Configuration'daki **Site URL** sonunda `/` olmadan `https://gtuhalisaha.com.tr` olmalı; bağlantılar ve logo ondan üretilir.
 Diğer e-postalar (onay, ret, iptal, dekont) `src/lib/email/templates.ts` içindedir.

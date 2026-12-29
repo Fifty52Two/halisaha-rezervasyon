@@ -1,16 +1,21 @@
 "use client";
 
 import { Suspense, useEffect, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { resendVerification, verifyEmail } from "@/lib/actions/auth";
 import { Button, Notice } from "@/components/ui";
 
+/** Yeni kod istemek öncekini geçersiz kılar. E-posta geç gelebildiği için yoldaki kodu boşa çıkarmayacak kadar beklenir. */
+const RESEND_WAIT = 120;
+
 function VerifyForm() {
-  const email = useSearchParams().get("email") ?? "";
+  const params = useSearchParams();
+  const email = params.get("email") ?? "";
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(0);
+  const [countdown, setCountdown] = useState(params.get("sent") ? RESEND_WAIT : 0);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -35,8 +40,9 @@ function VerifyForm() {
       const result = await resendVerification({ email });
       if (!result.ok) setError(result.error);
       else {
-        setInfo("Kod yeniden gönderildi.");
-        setCountdown(60);
+        setInfo("Yeni kod yolda. Birden fazla kod gelirse en son geleni gir.");
+        setCode("");
+        setCountdown(RESEND_WAIT);
       }
     });
   }
@@ -45,8 +51,8 @@ function VerifyForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <h1 className="font-display text-2xl font-semibold">E-postanı doğrula</h1>
       <p className="text-sm text-chalk-2">
-        <span className="font-bold text-chalk">{email}</span> adresine bir doğrulama kodu gönderdik. Kodu
-        aşağıya gir.
+        <span className="font-bold text-chalk">{email}</span> adresine bir doğrulama kodu gönderdik.
+        Gelmesi birkaç dakika sürebilir; gelmezse spam klasörüne bak.
       </p>
       <label htmlFor="code" className="sr-only">
         Doğrulama kodu
@@ -74,6 +80,12 @@ function VerifyForm() {
             Yeniden gönder
           </Button>
         )}
+      </p>
+      <p className="text-sm text-chalk-2">
+        Adres yanlış mı?{" "}
+        <Link href="/register" className="text-turf hover:underline">
+          Yeniden kayıt ol
+        </Link>
       </p>
     </form>
   );
