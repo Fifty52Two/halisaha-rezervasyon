@@ -39,7 +39,6 @@ export default function RegisterPage() {
         required
         minLength={3}
         maxLength={60}
-        hint="Rezervasyonlarda oyuncu listesinin ilk satırına bu isim yazılır."
       />
       <Field label="E-posta" id="email" type="email" autoComplete="email" required />
       <Field
@@ -51,7 +50,7 @@ export default function RegisterPage() {
         placeholder="0532 123 45 67"
         required
         maxLength={30}
-        hint="Sadece yönetim görür; rezervasyon ve ödeme için sana ulaşabilsinler diye."
+        hint="Yalnızca saha yönetimiyle paylaşılır."
       />
       <Field
         label="Şifre"
@@ -69,7 +68,7 @@ export default function RegisterPage() {
         {pending ? "Hesap oluşturuluyor…" : "Hesap oluştur"}
       </Button>
       <p className="text-sm text-chalk-2">
-        Herhangi bir e-posta adresiyle kayıt olabilirsin. Hesabın var mı?{" "}
+        Hesabın var mı?{" "}
         <Link href="/login" className="text-turf hover:underline">
           Giriş yap
         </Link>

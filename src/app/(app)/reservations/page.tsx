@@ -114,12 +114,11 @@ export default async function ReservationsPage() {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-sm text-chalk-2">
-          {!settings.autoApprove && "İstekler yönetim onayından sonra kesinleşir; onaylanınca e-posta gelir. "}
-          Oyuncu listesini seans başlayana kadar değiştirebilirsin.
-          {settings.minCancelHours > 0 && ` Onaylı rezervasyon en geç ${settings.minCancelHours} saat önce iptal edilebilir.`}{" "}
-          Maçtan sonra ödeme dekontunu yüklemeyi unutma.
-        </p>
+        {settings.minCancelHours > 0 && (
+          <p className="mt-2 text-sm text-chalk-2">
+            En geç rezervasyon saatinden {settings.minCancelHours} saat önce iptal edilebilir.
+          </p>
+        )}
       </section>
 
       <section>

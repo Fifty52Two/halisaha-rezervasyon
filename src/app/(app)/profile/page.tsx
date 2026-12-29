@@ -5,7 +5,6 @@ import PushToggle from "@/components/PushToggle";
 import NameForm from "./NameForm";
 import PhoneForm from "./PhoneForm";
 import PasswordForm from "./PasswordForm";
-import MfaSection from "./MfaSection";
 
 function nameLockedUntil(changedAt: string | null): string | null {
   if (!changedAt) return null;
@@ -25,7 +24,6 @@ export default async function ProfilePage() {
         <h2 className="text-lg font-bold">Bilgilerin</h2>
         <p className="text-sm text-chalk-2">E-posta: {profile.email}</p>
         <NameForm currentName={profile.name} lockedUntil={nameLockedUntil(profile.nameChangedAt)} />
-        <p className="text-sm text-chalk-2">Bu isim, rezervasyonlarında oyuncu listesinin ilk satırına yazılır.</p>
         <div className="border-t border-line pt-4">
           <PhoneForm currentPhone={profile.phone} />
         </div>
@@ -44,11 +42,6 @@ export default async function ProfilePage() {
       <section className="space-y-3 rounded-2xl bg-glass backdrop-blur-md p-5 ring-1 ring-line">
         <h2 className="text-lg font-bold">Şifre</h2>
         <PasswordForm />
-      </section>
-
-      <section className="space-y-3 rounded-2xl bg-glass backdrop-blur-md p-5 ring-1 ring-line">
-        <h2 className="text-lg font-bold">İki adımlı doğrulama</h2>
-        <MfaSection />
       </section>
     </div>
   );

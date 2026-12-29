@@ -30,7 +30,7 @@ export default function PhoneForm({ currentPhone }: { currentPhone: string | nul
         maxLength={30}
         required
         defaultValue={currentPhone ? formatPhone(currentPhone) : ""}
-        hint="Sadece yönetim görür; rezervasyon ve dekont için sana ulaşabilsinler diye. Rezervasyon için zorunlu."
+        hint="Yalnızca saha yönetimiyle paylaşılır."
       />
       {result && <Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice>}
       <Button type="submit" variant="secondary" disabled={pending}>

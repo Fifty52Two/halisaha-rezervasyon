@@ -12,13 +12,19 @@ self.addEventListener("push", (event) => {
     data = { title: "GTU Halısaha", body: event.data ? event.data.text() : "" };
   }
   // Yalnızca aynı site içindeki yollara gidilir.
-  const url = typeof data.url === "string" && data.url.startsWith("/") && !data.url.startsWith("//") ? data.url : "/";
+  let url = "/";
+  try {
+    const u = new URL(String(data.url || "/"), self.location.origin);
+    if (u.origin === self.location.origin) url = u.pathname + u.search;
+  } catch {
+    // bozuk adres: ana sayfa
+  }
   event.waitUntil(
     self.registration.showNotification(data.title || "GTU Halısaha", {
       body: data.body || "",
       tag: data.tag,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      icon: "/icon.png",
+      badge: "/icon.png",
       data: { url },
     })
   );

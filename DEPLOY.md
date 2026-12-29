@@ -5,7 +5,7 @@ Sıra önemli: önce veritabanı, sonra kod.
 
 ## 1. Veritabanı güncellemesi (Supabase)
 
-1. Supabase → SQL Editor'de `supabase/05_onay_dekont.sql` dosyasının tamamını yapıştırıp **tek seferde** çalıştır.
+1. Supabase → SQL Editor'de sırayla `supabase/05_onay_dekont.sql`, `06_telefon_istatistik.sql` ve `07_guvenlik.sql` dosyalarının tamamını yapıştırıp **her birini tek seferde** çalıştır.
    - Mevcut rezervasyonlar "onaylı" sayılır; yeni istekler admin onayı bekler (Ayarlar → Otomatik onay ile değiştirilebilir).
    - Dekontlar için özel (public olmayan) `receipts` Storage kovası oluşturulur.
 2. Kontrol: Storage → `receipts` kovası görünmeli ve **Public: kapalı** olmalı.
@@ -20,9 +20,9 @@ npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVA
 
 1. Kodu GitHub'a gönder (`main` korumalı; PR ile).
 2. vercel.com → **Add New → Project** → GitHub deposunu seç → Framework: Next.js (otomatik).
-3. **Settings → Environment Variables** (Production + Preview) — `.env.example`'daki hepsi:
+3. **Settings → Environment Variables** — `.env.example`'daki hepsi. `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY` ve `VAPID_PRIVATE_KEY` **yalnızca Production**; Preview'e verilirse her PR önizlemesi canlı veriye tam yetkiyle erişir:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `RESEND_API_KEY`, `MAIL_FROM`, `FEEDBACK_RECIPIENTS`
+   - `BREVO_API_KEY`, `MAIL_FROM`, `FEEDBACK_RECIPIENTS`
    - `NEXT_PUBLIC_APP_URL` = `https://alanadin.com` (sonunda `/` yok)
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:...`)
 4. Deploy. `vercel.json` sunucu bölgesini Dublin (`dub1`, Supabase eu-west-1 ile aynı yer) yapar; Supabase projen başka bölgedeyse `regions` satırını ona göre değiştir.
@@ -42,8 +42,13 @@ npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVA
 - Supabase → **Authentication → URL Configuration**:
   - Site URL: `https://alanadin.com`
   - Redirect URLs: `https://alanadin.com/**` (Vercel önizlemeleri için ayrıca `https://*-<takim>.vercel.app/**`)
-- Resend → **Domains** → alan adını ekle, verdiği DNS (SPF/DKIM) kayıtlarını gir; `MAIL_FROM`'u
-  `GTU Halısaha <noreply@alanadin.com>` yap. Doğrulanmamış alan adından e-posta gitmez.
+- **Brevo** (ücretsiz plan günde 300 e-posta):
+  1. Senders, Domains & Dedicated IPs → alan adını ekle, verdiği DNS kayıtlarını gir; `noreply@alanadin.com` göndericisini oluştur.
+  2. Settings → SMTP & API: bir **SMTP key** (Supabase için) ve bir **API key** (`BREVO_API_KEY`) üret. İkisi farklıdır.
+  3. Security → Authorized IPs: **API** için bilinmeyen IP engelini kapalı tut. Vercel'in IP'si değişkendir; Brevo 30 gün sonra engeli kendiliğinden açabilir ve e-postalar kesilir.
+- Supabase → **Authentication → Emails → SMTP Settings**: host `smtp-relay.brevo.com`, port `587`, kullanıcı adı ve şifre Brevo'daki SMTP sekmesinden.
+- Supabase → **Authentication → Emails** şablonları: `supabase/eposta/README.md`.
+- `MAIL_FROM` = `GTU Halısaha <noreply@alanadin.com>`.
 
 ## 6. Yayından sonra kontrol
 

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { emailSchema, nameSchema, otpSchema, passwordSchema, phoneSchema } from "@/lib/validation";
+import { emailSchema, nameSchema, otpSchema, passwordSchema, phoneSchema, tokenHashSchema } from "@/lib/validation";
 import type { ActionResult } from "@/types";
 
 function appUrl(): string {
@@ -97,10 +97,34 @@ export async function forgotPassword(input: { email: string }): Promise<ActionRe
   return { ok: true, message: "Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi." };
 }
 
-export async function resetPassword(input: { password: string }): Promise<ActionResult> {
+/**
+ * Mevcut şifre sorulmadığı için kişinin e-postadaki bağlantıdan geldiği kanıtlanmalı. Bağlantıdaki tek kullanımlık
+ * anahtar ancak form gönderilince harcanır; bağlantıyı önceden açan posta tarayıcıları (Outlook, okul e-postası) boşa çıkarmaz.
+ * Anahtar yoksa ya da harcandıysa (ör. ilk şifre reddedildi) son bir saatte e-postayla açılmış oturum kabul edilir.
+ * Şifreyle açılmış, belki başkasının eline geçmiş bir oturum buradan şifre değiştiremez.
+ */
+async function openedFromEmail(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  tokenHash: string | null | undefined
+): Promise<boolean> {
+  const token = tokenHashSchema.safeParse(tokenHash);
+  if (token.success) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: token.data, type: "recovery" });
+    if (!error) return true;
+  }
+  const { data } = await supabase.auth.getClaims();
+  const logins = (data?.claims?.amr ?? []) as { method?: string; timestamp?: number }[];
+  const last = [...logins].sort((a, b) => (b.timestamp ?? 0) - (a.timestamp ?? 0))[0];
+  return Boolean(last) && last.method !== "password" && (last.timestamp ?? 0) * 1000 > Date.now() - 3_600_000;
+}
+
+export async function resetPassword(input: { password: string; tokenHash?: string | null }): Promise<ActionResult> {
   const password = passwordSchema.safeParse(input.password);
   if (!password.success) return fail("Şifre en az 8, en fazla 72 karakter olmalı.");
   const supabase = await createClient();
+  if (!(await openedFromEmail(supabase, input.tokenHash))) {
+    return fail("Bağlantının süresi dolmuş. “Şifremi unuttum”dan yeni bağlantı iste.");
+  }
   const { error } = await supabase.auth.updateUser({ password: password.data });
   if (error) return fail("Şifre güncellenemedi. Bağlantının süresi dolmuş olabilir.");
   await supabase.auth.signOut();
