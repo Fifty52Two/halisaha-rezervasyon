@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { book, cancel, loadPlayers, updatePlayers } from "@/lib/actions/booking";
+import { book, cancel, loadPlayers, startPayment, updatePlayers } from "@/lib/actions/booking";
 import { Button, Notice } from "@/components/ui";
+import PaymentDialog from "@/components/PaymentDialog";
 import PlayersDialog from "@/components/PlayersDialog";
+import type { PaymentInfo } from "@/lib/payment";
 import { dateLong, hoursUntil, sessionRange } from "@/lib/time";
 import type { SessionView } from "@/types";
 
@@ -14,6 +16,7 @@ export interface BookingRules {
   maxPlayers: number;
   minCancelHours: number;
   autoApprove?: boolean; // kapalıysa rezervasyon bir istektir, admin onaylar
+  payment?: PaymentInfo | null; // doluysa istek ancak ödeme dekontuyla gönderilir
 }
 
 const ROW = "flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 backdrop-blur-md sm:px-6";
@@ -23,6 +26,9 @@ export default function SlotRow({ session, today, rules }: { session: SessionVie
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [dialog, setDialog] = useState<{ mode: "book" } | { mode: "edit"; others: string[] } | null>(null);
+  // Dekontlu akış: 1) oyuncular, 2) ödeme. draft, geri dönülürse isimler kaybolmasın diye tutulur.
+  const [draft, setDraft] = useState<string[]>([]);
+  const [paying, setPaying] = useState<{ holdUntil: string | null } | null>(null);
 
   const started = hoursUntil(session.startsAt) <= 0;
   const notOpen = today < session.opensOn;
@@ -30,8 +36,9 @@ export default function SlotRow({ session, today, rules }: { session: SessionVie
   const isRequest = mine && session.myPending;
   // Bekleyen istek seans başlayana kadar her zaman geri çekilebilir; onaylıda iptal süresi geçerli.
   const canCancel = mine && !started && (isRequest || hoursUntil(session.startsAt) >= rules.minCancelHours);
-  const bookable = !mine && !started && !notOpen && !session.isBooked && !session.isClosed;
+  const bookable = !mine && !started && !notOpen && !session.isBooked && !session.isHeld && !session.isClosed;
   const needsApproval = rules.autoApprove === false;
+  const payment = rules.payment ?? null;
   const when = `${dateLong(session.date)}, ${sessionRange(session.time)}`;
   const time = (
     <span className={`block font-display text-[28px] font-semibold leading-tight tracking-wide sm:text-[32px] ${started && !mine ? "text-chalk-3" : ""}`}>
@@ -75,6 +82,7 @@ export default function SlotRow({ session, today, rules }: { session: SessionVie
   else if (session.isClosed)
     status = <span className="font-semibold text-card">Kapalı{session.closureReason ? `: ${session.closureReason}` : ""}</span>;
   else if (session.isBooked) status = <span className="font-semibold text-card">Dolu</span>;
+  else if (session.isHeld) status = <span className="text-chalk-2">Şu an biri ödeme yapıyor</span>;
   else if (notOpen) status = <span className="text-chalk-2">{dateLong(session.opensOn)} açılır</span>;
   else
     status = (
@@ -103,7 +111,7 @@ export default function SlotRow({ session, today, rules }: { session: SessionVie
       >
         {info}
         <span className="shrink-0 rounded-xl border border-line-strong bg-pitch-700 px-4 py-2.5 text-[15px] font-semibold text-chalk transition-colors group-hover:border-turf group-hover:text-turf">
-          {needsApproval ? "İstek gönder" : "Rezerve et"}
+          {needsApproval && !payment ? "İstek gönder" : "Rezerve et"}
         </span>
       </button>
     );
@@ -149,17 +157,50 @@ export default function SlotRow({ session, today, rules }: { session: SessionVie
 
       {dialog?.mode === "book" && (
         <PlayersDialog
-          title={needsApproval ? "Saha isteği gönder" : "Sahayı rezerve et"}
+          title={needsApproval && !payment ? "Saha isteği gönder" : "Sahayı rezerve et"}
           subtitle={needsApproval ? `${when} · yönetim onayından sonra kesinleşir` : when}
           bookerName={rules.bookerName}
           minPlayers={rules.minPlayers}
           maxPlayers={rules.maxPlayers}
-          submitLabel={needsApproval ? "İsteği gönder" : "Rezervasyonu tamamla"}
+          initialOthers={draft}
+          submitLabel={payment ? "Ödemeye geç" : needsApproval ? "İsteği gönder" : "Rezervasyonu tamamla"}
           onClose={() => setDialog(null)}
           onSubmit={async (others) => {
+            if (payment) {
+              const held = await startPayment({ sessionId: session.id, others });
+              if (held.ok) {
+                setFeedback(null);
+                setDraft(others);
+                setPaying({ holdUntil: held.holdUntil });
+              }
+              return held;
+            }
             const r = await book({ sessionId: session.id, others });
             if (r.ok) setFeedback({ ok: true, text: r.message ?? "Rezervasyon tamam." });
             return r;
+          }}
+        />
+      )}
+      {paying && payment && (
+        <PaymentDialog
+          sessionId={session.id}
+          others={draft}
+          when={when}
+          date={session.date}
+          time={session.time}
+          bookerName={rules.bookerName}
+          payment={payment}
+          holdUntil={paying.holdUntil}
+          needsApproval={needsApproval}
+          onBack={() => {
+            setPaying(null);
+            setDialog({ mode: "book" });
+          }}
+          onClose={() => setPaying(null)}
+          onDone={(text) => {
+            setPaying(null);
+            setDraft([]);
+            setFeedback({ ok: true, text });
           }}
         />
       )}

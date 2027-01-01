@@ -20,6 +20,12 @@ export interface Settings {
   minCancelHours: number;
   maxActiveBookings: number; // 0 = sınırsız
   autoApprove: boolean; // açıksa istekler admin onayı beklemeden onaylanır
+  requireReceipt: boolean; // açıksa istek ancak dekontla birlikte gönderilir
+  payIban: string; // "" = girilmemiş
+  payName: string;
+  payDescription: string; // havale açıklaması şablonu; "" = varsayılan (lib/payment.ts)
+  payNote: string;
+  payHoldMinutes: number; // ödeme yapılırken saatin tutulduğu süre
 }
 
 export interface SessionView {
@@ -29,6 +35,7 @@ export interface SessionView {
   startsAt: string; // ISO
   opensOn: string;  // rezervasyonun açıldığı tarih
   isBooked: boolean;
+  isHeld: boolean; // başka biri şu an ödeme yapıyor
   isClosed: boolean;
   closureReason: string | null;
   myBookingId: string | null;
@@ -123,6 +130,7 @@ export interface AdminBookingContact {
 
 export interface PendingRequest extends AdminBookingContact {
   requestedAt: string;
+  receiptMime: ReceiptMime | null;
 }
 
 export interface MissingReceipt extends AdminBookingContact {

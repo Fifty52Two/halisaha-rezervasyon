@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { adminLoadPlayers, approveRequest, rejectRequest } from "@/lib/actions/admin";
 import { Button, Notice } from "@/components/ui";
 import ContactLinks from "@/components/ContactLinks";
+import ReceiptViewer from "@/components/receipt/ReceiptViewer";
 import { dateLong, sessionRange } from "@/lib/time";
 import { useAdminAction } from "./useAdminAction";
 import ReasonDialog from "./ReasonDialog";
@@ -57,10 +58,16 @@ export default function RequestCard({ request }: { request: PendingRequest }) {
             phone={request.phone}
             whatsappText={`Merhaba ${request.name}, ${when} halı saha isteğin hakkında yazıyorum.`}
           />
-          <p className="mt-1 text-xs text-chalk-3">İstek: {requestedAt(request.requestedAt)}</p>
+          <p className="mt-1 text-xs text-chalk-3">
+            İstek: {requestedAt(request.requestedAt)}
+            {!request.receiptMime && " · Dekont yok"}
+          </p>
         </div>
         {!done && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-start gap-2">
+            {request.receiptMime && (
+              <ReceiptViewer bookingId={request.bookingId} title={`${request.name} · ${when}`} small={false} />
+            )}
             <Button disabled={pending} onClick={() => run(() => approveRequest({ bookingId: request.bookingId }))}>
               Onayla
             </Button>

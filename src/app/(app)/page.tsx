@@ -40,7 +40,11 @@ export default async function CalendarPage() {
         bookerName: profile?.name ?? "",
         minPlayers: settings.minPlayers,
         maxPlayers: settings.maxPlayers,
-        minCancelHours: settings.minCancelHours, autoApprove: settings.autoApprove,
+        minCancelHours: settings.minCancelHours,
+        autoApprove: settings.autoApprove,
+        payment: settings.requireReceipt
+          ? { iban: settings.payIban, name: settings.payName, description: settings.payDescription, note: settings.payNote }
+          : null,
       }}
     />
     </>

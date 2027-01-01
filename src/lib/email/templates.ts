@@ -59,15 +59,15 @@ function button(path: string, label: string): string {
 
 const whenText = (date: string, time: string) => `${dateLong(date)}, ${sessionRange(time)}`;
 
-export function bookingApprovedEmail(input: { name: string; date: string; time: string }) {
+export function bookingApprovedEmail(input: { name: string; date: string; time: string; hasReceipt: boolean }) {
   return {
     subject: `Saha senin: ${whenText(input.date, input.time)}`,
     html: layout({
       title: "Rezervasyonun onaylandı",
       preview: `${whenText(input.date, input.time)} için saha senin.`,
-      body: `${hello(input.name)}${p("Saha senin, iyi maçlar!")}${match(input.date, input.time)}${p(
-        "Maçtan sonra ödeme dekontunu Rezervasyonlarım sayfasından yükleyebilirsin."
-      )}${button("/reservations", "Rezervasyonlarım")}`,
+      body: `${hello(input.name)}${p("Saha senin, iyi maçlar!")}${match(input.date, input.time)}${
+        input.hasReceipt ? "" : p("Ödeme dekontunu Rezervasyonlarım sayfasından yükleyebilirsin.")
+      }${button("/reservations", "Rezervasyonlarım")}`,
     }),
   };
 }

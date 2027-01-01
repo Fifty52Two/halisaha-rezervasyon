@@ -7,6 +7,7 @@ import { getAdminProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import * as adminData from "@/lib/data/admin";
+import { fetchReceipt } from "@/lib/data/member";
 import { errorCode } from "@/lib/data/rpc";
 import {
   bookingApprovedEmail,
@@ -123,7 +124,8 @@ export async function approveRequest(input: { bookingId: string }): Promise<Acti
   return withAdmin(async (client) => {
     const [b] = await adminData.approveBooking(client, bookingId.data);
     if (b) {
-      const sent = await getMailer().send({ to: [b.email], ...bookingApprovedEmail(b) });
+      const hasReceipt = (await fetchReceipt(client, b.bookingId)) !== null;
+      const sent = await getMailer().send({ to: [b.email], ...bookingApprovedEmail({ ...b, hasReceipt }) });
       after(() =>
         pushToUser(b.userId, {
           title: "Rezervasyonun onaylandı",
@@ -235,11 +237,8 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
   const parsed = settingsSchema.safeParse(input);
   if (!parsed.success) {
     const codes = parsed.error.issues.map((i) => i.message);
-    const code = codes.includes("invalid_hours")
-      ? "invalid_hours"
-      : codes.includes("invalid_player_range")
-        ? "invalid_player_range"
-        : "invalid_input";
+    const known = ["invalid_hours", "invalid_player_range", "invalid_iban", "payment_info_required"];
+    const code = known.find((k) => codes.includes(k)) ?? "invalid_input";
     return { ok: false, error: `Ayarlar kaydedilmedi: ${messageFor(code)}` };
   }
   const result = await withAdmin(async (client) => {
