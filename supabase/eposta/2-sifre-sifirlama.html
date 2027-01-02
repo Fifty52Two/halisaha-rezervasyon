@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="tr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Şifreni yenile</title></head>
-<body style="margin:0;padding:0;background:#E9EDE4">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><title>Şifreni yenile</title>
+<style>:root{color-scheme:light dark}@media (prefers-color-scheme:dark){.m-bg{background:#0E1712!important}.m-card{background:#18251D!important}.m-ink{color:#E4E8DE!important}.m-soft{color:#A3B0A4!important}.m-box{background:#22332A!important;color:#E4E8DE!important}}[data-ogsc] .m-bg,[data-ogsb] .m-bg{background:#0E1712!important}[data-ogsc] .m-card,[data-ogsb] .m-card{background:#18251D!important}[data-ogsc] .m-ink,[data-ogsb] .m-ink{color:#E4E8DE!important}[data-ogsc] .m-soft,[data-ogsb] .m-soft{color:#A3B0A4!important}[data-ogsc] .m-box,[data-ogsb] .m-box{background:#22332A!important;color:#E4E8DE!important}</style></head>
+<body class="m-bg" style="margin:0;padding:0;background:#EEF1EA">
 <div style="display:none;max-height:0;overflow:hidden">Yeni şifre belirlemek için bağlantıyı aç.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E9EDE4"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:16px;overflow:hidden">
-<tr><td style="background:#132019;padding:18px 28px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px"><img src="{{ .SiteURL }}/icon.png" width="36" height="36" alt="" style="display:block;border:0"></td><td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#E4E8DE">GTU Halısaha</td></tr></table></td></tr>
-<tr><td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:28px;font-size:16px;line-height:1.55;color:#26332A">
-<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#132019">Şifreni yenile</h1>
-<p style="margin:0 0 14px">Yeni şifreni belirlemek için düğmeye bas.</p>
-<p style="margin:20px 0 4px"><a href="{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}" style="display:inline-block;background:#A9C964;color:#132019;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none">Yeni şifre belirle</a></p>
-<p style="margin:18px 0 0;font-size:14px;color:#56655A">Bağlantı bir kez kullanılabilir. Bunu sen istemediysen bir şey yapmana gerek yok, şifren değişmez.</p>
-</td></tr>
+<table class="m-bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1EA"><tr><td align="center" style="padding:28px 12px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 4px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px"><img src="{{ .SiteURL }}/icon.png" width="28" height="28" alt="" style="display:block;border:0"></td><td class="m-ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#1B2A20">GTU Halısaha</td></tr></table></td></tr>
+<tr><td class="m-card" style="background:#FFFFFF;border-radius:16px;padding:30px 26px">
+<div class="m-ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#33413A">
+<h1 class="m-ink" style="margin:0 0 12px;font-size:25px;line-height:1.25;letter-spacing:-0.3px;color:#1B2A20">Şifreni yenile</h1>
+<p style="margin:0 0 16px">Yeni şifreni belirlemek için düğmeye bas.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#A9C964" style="background:#A9C964;border-radius:10px"><a href="{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}" style="display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;color:#1B2A20;font-weight:700;padding:14px 20px;text-decoration:none">Yeni şifre belirle</a></td></tr></table><p class="m-soft" style="margin:18px 0 0;font-size:14px;color:#66756A">Bağlantı bir kez kullanılabilir. Bunu sen istemediysen bir şey yapmana gerek yok, şifren değişmez.</p>
+</div></td></tr>
+<tr><td class="m-soft" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:18px 4px 0;font-size:13px;line-height:1.5;color:#66756A"><a class="m-soft" href="{{ .SiteURL }}" style="color:#66756A;text-decoration:underline">GTU Halısaha</a></td></tr>
 </table>
 </td></tr></table>
 </body>

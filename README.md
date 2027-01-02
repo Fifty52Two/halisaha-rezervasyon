@@ -10,6 +10,7 @@ GTÜ halı sahası için seans rezervasyon uygulaması. Mobil öncelikli, Türk�
 - Oyuncu isimlerini sadece rezervasyonu yapan kişi ve admin görür; diğer kullanıcılar seansı "dolu" olarak görür.
 - **Diziliş:** Rezervasyon sahibi (kaptan) oyuncuları Yelekliler / Yeleksizler olarak iki takıma böler, takım boyutuna uygun formasyonu (ör. 2-3-1) seçer ve sahaya dizer. Diziliş gerçek 3B bir langırt masasında gösterilir (three.js): formasyon satırları çubuklara dönüşür, iki takımın çubukları gerçek langırttaki gibi iç içe geçer. Rastgele dağıtma ve WhatsApp grubuna yapıştırılacak metin olarak kopyalama var.
 - **Önce dekont** (Ayarlar'dan açılır): üye saati ve oyuncuları seçer, IBAN ve hazır havale açıklamasını görür, dekontu yükler; istek ve dekont birlikte yönetime gider. Ödeme yapılırken saat kısa süre başkasına kapanır.
+- Dekont dosyaları maçtan 30 gün sonra kendiliğinden silinir; yönetim öncesinde indirebilir.
 - Kullanım limiti yok; rezervasyon belirli bir gün önceden açılır (başlangıçta 7). Admin isterse kişi başı aktif rezervasyon sınırı koyabilir.
 - Admin bir seansı ya da bütün bir günü kapatabilir veya tek bir rezervasyonu iptal edebilir; rezervasyon sahibine sebebiyle e-posta gider.
 - Kayıt herhangi bir e-posta adresiyle yapılır; e-posta kodla doğrulanır.
@@ -37,9 +38,9 @@ Yeni bir Supabase projesinde, SQL Editor'de sırayla:
 2. Database → Extensions'tan `pg_cron`'u etkinleştirin, sonra `supabase/02_cron.sql`.
 3. Siteye kayıt olup e-postanızı doğrulayın, sonra `supabase/03_first_admin.sql` (kendi e-postanızla).
 
-4. Sırayla `05_onay_dekont.sql`, `06_telefon_istatistik.sql`, `07_guvenlik.sql`, `08_once_dekont.sql`. (`04_lineup.sql` yeni kurulumda gerekmez, `01_schema.sql` içinde vardır.)
+4. Sırayla `05_onay_dekont.sql`, `06_telefon_istatistik.sql`, `07_guvenlik.sql`, `08_once_dekont.sql`, `09_dekont_saklama.sql`. (`04_lineup.sql` yeni kurulumda gerekmez, `01_schema.sql` içinde vardır.)
 
-Bu dosyaların sırası önemlidir: `05` tek başına yeniden çalıştırılırsa `06`, `07` ve `08` de ardından yeniden çalıştırılmalıdır, yoksa sonraki düzeltmeler geri alınır.
+Bu dosyaların sırası önemlidir: `05` tek başına yeniden çalıştırılırsa `06`, `07`, `08` ve `09` da ardından yeniden çalıştırılmalıdır, yoksa sonraki düzeltmeler geri alınır.
 
 ## Ortam değişkenleri
 
@@ -47,7 +48,7 @@ Bu dosyaların sırası önemlidir: `05` tek başına yeniden çalıştırılır
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje adresi |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (`sb_publishable_…`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (`sb_secret_…`); yalnızca üye silmede kullanılır. Vercel'de **Secret** olarak saklanır. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (`sb_secret_…`); yalnızca sunucuda kullanılır (üye silme, bildirim, dekont dosyaları). Vercel'de **Secret** olarak saklanır. |
 | `BREVO_API_KEY` | Brevo API anahtarı, `xkeysib-` ile başlar (Secret) |
 | `MAIL_FROM` | Gönderen, ör. `GTU Halısaha <noreply@alanadi.com>`; alan adı Brevo'da doğrulanmış olmalı |
 | `FEEDBACK_RECIPIENTS` | Geri bildirimlerin gideceği adresler, virgülle ayrılmış |

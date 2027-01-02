@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { attachReceipt, fetchReceipt, prepareReceiptUpload } from "@/lib/data/member";
 import { errorCode } from "@/lib/data/rpc";
 import { messageFor } from "@/lib/errors";
-import { MAX_RECEIPT_BYTES, receiptLink, removeReceipt, sniffReceipt, storeReceipt } from "@/lib/receipts";
+import { MAX_RECEIPT_BYTES, receiptFileName, receiptLinks, removeReceipt, sniffReceipt, storeReceipt } from "@/lib/receipts";
 import { uuidSchema } from "@/lib/validation";
 import type { ActionResult, ReceiptMime } from "@/types";
 
@@ -53,16 +53,16 @@ export async function uploadReceipt(form: FormData): Promise<ActionResult> {
   return { ok: true, message: "Dekont yüklendi. Teşekkürler!" };
 }
 
-/** Dekontu görüntülemek için 5 dakikalık imzalı bağlantı (sahibi ya da admin). */
+/** Dekontu görüntülemek ve indirmek için 5 dakikalık imzalı bağlantı (sahibi ya da admin). */
 export async function getReceiptLink(input: {
   bookingId: string;
-}): Promise<{ ok: true; url: string; mime: ReceiptMime } | { ok: false; error: string }> {
+}): Promise<{ ok: true; url: string; downloadUrl: string; mime: ReceiptMime } | { ok: false; error: string }> {
   const bookingId = uuidSchema.safeParse(input.bookingId);
   if (!bookingId.success) return { ok: false, error: messageFor("invalid_input") };
   try {
     const receipt = await fetchReceipt(await createClient(), bookingId.data);
     if (!receipt) return { ok: false, error: messageFor("receipt_not_found") };
-    return { ok: true, url: await receiptLink(receipt.path), mime: receipt.mime };
+    return { ok: true, ...(await receiptLinks(receipt.path, receiptFileName(receipt))), mime: receipt.mime };
   } catch (err) {
     console.error("Dekont bağlantısı oluşturulamadı:", err instanceof Error ? err.message : err);
     return { ok: false, error: messageFor(errorCode(err)) };

@@ -25,6 +25,7 @@ import RequestCard from "@/components/admin/RequestCard";
 import SettingsForm from "@/components/admin/SettingsForm";
 import StatsView, { PERIODS, type PeriodId } from "@/components/admin/StatsView";
 import PushToggle from "@/components/PushToggle";
+import { RECEIPT_KEEP_DAYS } from "@/lib/receipts";
 import ReceiptViewer from "@/components/receipt/ReceiptViewer";
 import type { AdminOverview } from "@/types";
 
@@ -187,7 +188,12 @@ async function Receipts() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-2xl font-semibold">Son yüklenen dekontlar</h2>
+        <div>
+          <h2 className="font-display text-2xl font-semibold">Son yüklenen dekontlar</h2>
+          <p className="text-sm text-chalk-2">
+            Dosyalar maçtan {RECEIPT_KEEP_DAYS} gün sonra silinir. Saklamak istediğini öncesinde indir.
+          </p>
+        </div>
         {recent.length === 0 ? (
           <p className="text-chalk-2">Henüz dekont yüklenmedi.</p>
         ) : (

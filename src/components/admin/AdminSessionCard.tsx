@@ -131,16 +131,18 @@ export default function AdminSessionCard({
 
           {(b.approved || b.receiptMime) && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-              <span className={b.receiptMime ? "font-semibold text-turf" : started ? "font-semibold text-card" : "text-chalk-2"}>
+              <span className={b.receiptMime ? "font-semibold text-turf" : started && !b.receiptPurged ? "font-semibold text-card" : "text-chalk-2"}>
                 {b.receiptMime
                   ? `Dekont yüklendi (${b.receiptMime === "application/pdf" ? "PDF" : "resim"})`
-                  : started
-                    ? "Dekont bekleniyor"
-                    : "Dekont henüz yok"}
+                  : b.receiptPurged
+                    ? "Dekont yüklenmişti, süresi dolduğu için silindi"
+                    : started
+                      ? "Dekont bekleniyor"
+                      : "Dekont henüz yok"}
               </span>
               <div className="flex flex-wrap items-start gap-2">
                 {b.receiptMime && <ReceiptViewer bookingId={b.id} title={`${b.name} · ${when}`} />}
-                <ReceiptUpload bookingId={b.id} replace={Boolean(b.receiptMime)} />
+                {!b.receiptPurged && <ReceiptUpload bookingId={b.id} replace={Boolean(b.receiptMime)} />}
               </div>
             </div>
           )}

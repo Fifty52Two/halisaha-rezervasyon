@@ -15,46 +15,76 @@ function appUrl(): string {
   return /^https?:\/\//.test(base) ? base : "";
 }
 
+/**
+ * Açık zemin asıl görünümdür; koyu modu destekleyen uygulamalar (Apple Mail, iOS, Outlook) aşağıdaki renkleri alır.
+ * Outlook sınıfları [data-ogsc]/[data-ogsb] altında arar. Maç kutusu iki modda da koyudur.
+ */
+const DARK: [selector: string, css: string][] = [
+  [".m-bg", "background:#0E1712!important"],
+  [".m-card", "background:#18251D!important"],
+  [".m-ink", "color:#E4E8DE!important"],
+  [".m-soft", "color:#A3B0A4!important"],
+  [".m-box", "background:#22332A!important;color:#E4E8DE!important"],
+];
+const DARK_CSS = `@media (prefers-color-scheme:dark){${DARK.map(([s, c]) => `${s}{${c}}`).join("")}}${DARK.map(
+  ([s, c]) => `[data-ogsc] ${s},[data-ogsb] ${s}{${c}}`
+).join("")}`;
+
 function layout(input: { title: string; preview: string; body: string }): string {
   const base = escapeHtml(appUrl());
   const logo = base
-    ? `<td style="padding-right:12px"><img src="${base}/icon.png" width="36" height="36" alt="" style="display:block;border:0"></td>`
+    ? `<td style="padding-right:10px"><img src="${base}/icon.png" width="28" height="28" alt="" style="display:block;border:0"></td>`
     : "";
+  const site = base
+    ? `<a class="m-soft" href="${base}" style="color:#66756A;text-decoration:underline">${base.replace(/^https?:\/\//, "")}</a>`
+    : "GTU Halısaha";
   return `<!doctype html>
 <html lang="tr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${escapeHtml(input.title)}</title></head>
-<body style="margin:0;padding:0;background:#E9EDE4">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><title>${escapeHtml(input.title)}</title>
+<style>:root{color-scheme:light dark}${DARK_CSS}</style></head>
+<body class="m-bg" style="margin:0;padding:0;background:#EEF1EA">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(input.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E9EDE4"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:16px;overflow:hidden">
-<tr><td style="background:#132019;padding:18px 28px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${logo}<td style="${FONT};font-size:18px;font-weight:700;color:#E4E8DE">GTU Halısaha</td></tr></table></td></tr>
-<tr><td style="${FONT};padding:28px;font-size:16px;line-height:1.55;color:#26332A">
-<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#132019">${escapeHtml(input.title)}</h1>
+<table class="m-bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1EA"><tr><td align="center" style="padding:28px 12px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 4px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${logo}<td class="m-ink" style="${FONT};font-size:16px;font-weight:700;color:#1B2A20">GTU Halısaha</td></tr></table></td></tr>
+<tr><td class="m-card" style="background:#FFFFFF;border-radius:16px;padding:30px 26px">
+<div class="m-ink" style="${FONT};font-size:16px;line-height:1.55;color:#33413A">
+<h1 class="m-ink" style="margin:0 0 12px;font-size:25px;line-height:1.25;letter-spacing:-0.3px;color:#1B2A20">${escapeHtml(input.title)}</h1>
 ${input.body}
-</td></tr>
+</div></td></tr>
+<tr><td class="m-soft" style="${FONT};padding:18px 4px 0;font-size:13px;line-height:1.5;color:#66756A">${site}</td></tr>
 </table>
 </td></tr></table>
 </body>
 </html>`;
 }
 
-const p = (html: string) => `<p style="margin:0 0 14px">${html}</p>`;
+const p = (html: string) => `<p style="margin:0 0 16px">${html}</p>`;
 const hello = (name: string) => p(`Merhaba ${escapeHtml(name)},`);
 const quote = (text: string) =>
-  `<p style="margin:0 0 14px;padding:12px 16px;background:#F3F5EF;border-radius:10px;white-space:pre-wrap">${escapeHtml(text)}</p>`;
+  `<p class="m-box" style="margin:0 0 16px;padding:13px 16px;background:#EEF1EA;border-radius:10px;white-space:pre-wrap;color:#1B2A20">${escapeHtml(text)}</p>`;
 
-/** Maçın günü ve saati: e-postada ilk bakılan bilgi. */
-function match(date: string, time: string, color = "#8AAE37"): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>
-<td style="border-left:4px solid ${color};background:#F3F5EF;border-radius:0 10px 10px 0;padding:12px 16px;${FONT}">
-<div style="font-size:14px;color:#56655A">${escapeHtml(dateLong(date))}</div>
-<div style="font-size:22px;font-weight:700;color:#132019">${escapeHtml(sessionRange(time))}</div></td></tr></table>`;
+/** Kutunun sol şeridi durumu söyler. */
+const TONE = { ok: "#A9C964", wait: "#CDAA5E", off: "#C9705E" } as const;
+
+/**
+ * Maçın günü ve saati, saha yeşili bir bilet: solda takvim günü, sağda saat.
+ * Yazılar kendi bağlantımızın içinde, çünkü Gmail ve iOS çıplak tarih/saati mavi takvim bağlantısına çevirir.
+ */
+function match(date: string, time: string, tone: keyof typeof TONE = "ok"): string {
+  const [day = "", month = "", ...weekday] = dateLong(date).split(" ");
+  const href = appUrl() ? ` href="${escapeHtml(`${appUrl()}/reservations`)}"` : "";
+  const t = (text: string, css: string) => `<a${href} style="display:block;text-decoration:none;${css}">${escapeHtml(text)}</a>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#1D3326" style="margin:4px 0 20px;background:#1D3326;border-radius:12px;border-left:6px solid ${TONE[tone]}"><tr>
+<td width="76" align="center" style="${FONT};width:76px;padding:16px 8px;border-right:1px dashed #4A6353">${t(day, "font-size:32px;line-height:1;font-weight:700;color:#F0F3EB")}${t(month, "padding-top:5px;font-size:14px;line-height:1.2;color:#C3CDBF")}</td>
+<td style="${FONT};padding:16px 18px">${t(sessionRange(time), "font-size:25px;line-height:1.1;font-weight:700;white-space:nowrap;color:#F0F3EB")}${t(weekday.join(" "), "padding-top:6px;font-size:15px;line-height:1.2;color:#C3CDBF")}</td>
+</tr></table>`;
 }
 
 function button(path: string, label: string): string {
   const base = appUrl();
   if (!base) return "";
-  return `<p style="margin:20px 0 4px"><a href="${escapeHtml(base + path)}" style="display:inline-block;background:#A9C964;color:#132019;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none">${escapeHtml(label)}</a></p>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#A9C964" style="background:#A9C964;border-radius:10px"><a href="${escapeHtml(base + path)}" style="display:block;${FONT};font-size:16px;color:#1B2A20;font-weight:700;padding:14px 20px;text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`;
 }
 
 const whenText = (date: string, time: string) => `${dateLong(date)}, ${sessionRange(time)}`;
@@ -65,7 +95,7 @@ export function bookingApprovedEmail(input: { name: string; date: string; time: 
     html: layout({
       title: "Rezervasyonun onaylandı",
       preview: `${whenText(input.date, input.time)} için saha senin.`,
-      body: `${hello(input.name)}${p("Saha senin, iyi maçlar!")}${match(input.date, input.time)}${
+      body: `${hello(input.name)}${p("Saha senin. İyi maçlar!")}${match(input.date, input.time)}${
         input.hasReceipt ? "" : p("Ödeme dekontunu Rezervasyonlarım sayfasından yükleyebilirsin.")
       }${button("/reservations", "Rezervasyonlarım")}`,
     }),
@@ -78,7 +108,7 @@ export function bookingRejectedEmail(input: { name: string; date: string; time: 
     html: layout({
       title: "İsteğin onaylanmadı",
       preview: `Sebep: ${input.reason}`,
-      body: `${hello(input.name)}${p("Bu saat için isteğin onaylanmadı.")}${match(input.date, input.time, "#C9705E")}${p(
+      body: `${hello(input.name)}${p("Bu saat için isteğin onaylanmadı.")}${match(input.date, input.time, "off")}${p(
         "Yönetimin notu:"
       )}${quote(input.reason)}${button("/", "Başka saat seç")}`,
     }),
@@ -91,11 +121,7 @@ export function bookingCancelledEmail(input: { name: string; date: string; time:
     html: layout({
       title: "Rezervasyonun iptal edildi",
       preview: `Sebep: ${input.reason}`,
-      body: `${hello(input.name)}${p("Bu rezervasyonun yönetim tarafından iptal edildi.")}${match(
-        input.date,
-        input.time,
-        "#C9705E"
-      )}${p("Yönetimin notu:")}${quote(input.reason)}${p("Takım arkadaşlarına da haber vermeyi unutma.")}${button("/", "Başka saat seç")}`,
+      body: `${hello(input.name)}${p("Bu rezervasyonun yönetim tarafından iptal edildi.")}${match(input.date, input.time, "off")}${p("Yönetimin notu:")}${quote(input.reason)}${p("Takım arkadaşlarına da haber vermeyi unutma.")}${button("/", "Başka saat seç")}`,
     }),
   };
 }
@@ -106,7 +132,7 @@ export function receiptReminderEmail(input: { name: string; date: string; time: 
     html: layout({
       title: "Dekontun eksik",
       preview: `${whenText(input.date, input.time)} maçının ödeme dekontu henüz yüklenmedi.`,
-      body: `${hello(input.name)}${p("Bu maçın ödeme dekontu henüz yüklenmedi.")}${match(input.date, input.time, "#CDAA5E")}${p(
+      body: `${hello(input.name)}${p("Bu maçın ödeme dekontu henüz yüklenmedi.")}${match(input.date, input.time, "wait")}${p(
         "Fotoğraf ya da PDF olarak yükleyebilirsin."
       )}${button("/reservations", "Dekont yükle")}`,
     }),
