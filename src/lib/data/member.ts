@@ -62,6 +62,7 @@ export function mapBookings(rows: BookingRow[] | null): MyBooking[] {
     playerCount: r.player_count,
     approved: r.approved,
     receipt: r.receipt_mime && r.receipt_at ? { mime: r.receipt_mime, uploadedAt: r.receipt_at } : null,
+    receiptPurged: !r.receipt_mime && r.receipt_at !== null,
   }));
 }
 
@@ -203,11 +204,9 @@ export function attachReceipt(
 
 /** Dekont bilgisi; yalnızca sahibine ve admine döner. */
 export async function fetchReceipt(client: SupabaseClient, bookingId: string) {
-  const rows = await callRpc<{ path: string; mime: ReceiptMime; size_bytes: number; uploaded_at: string }[] | null>(
-    client,
-    "get_receipt",
-    { p_booking_id: bookingId }
-  );
+  const rows = await callRpc<
+    { path: string; mime: ReceiptMime; local_date: string; local_time: string; name: string }[] | null
+  >(client, "get_receipt", { p_booking_id: bookingId });
   const r = rows?.[0];
-  return r ? { path: r.path, mime: r.mime, sizeBytes: r.size_bytes, uploadedAt: r.uploaded_at } : null;
+  return r ? { path: r.path, mime: r.mime, date: r.local_date, time: hhmm(r.local_time), name: r.name } : null;
 }

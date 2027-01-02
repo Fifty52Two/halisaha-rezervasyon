@@ -97,8 +97,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // api/cron kendi anahtarını kontrol eder (CRON_SECRET), oturum kullanmaz.
   // Statik dosyalar (servis çalışanı sw.js ve manifest dahil) oturum kontrolünden geçmez.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|bin)$).*)",
+    "/((?!api/cron/|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|bin)$).*)",
   ],
 };

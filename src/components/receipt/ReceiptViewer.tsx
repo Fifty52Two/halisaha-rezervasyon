@@ -12,7 +12,7 @@ import type { ReceiptMime } from "@/types";
  */
 export default function ReceiptViewer({ bookingId, title, small = true }: { bookingId: string; title: string; small?: boolean }) {
   const [pending, startTransition] = useTransition();
-  const [open, setOpen] = useState<{ url: string; mime: ReceiptMime } | null>(null);
+  const [open, setOpen] = useState<{ url: string; downloadUrl: string; mime: ReceiptMime } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -30,7 +30,7 @@ export default function ReceiptViewer({ bookingId, title, small = true }: { book
     setError(null);
     startTransition(async () => {
       const r = await getReceiptLink({ bookingId });
-      if (r.ok) setOpen({ url: r.url, mime: r.mime });
+      if (r.ok) setOpen(r);
       else setError(r.error);
     });
   }
@@ -67,6 +67,9 @@ export default function ReceiptViewer({ bookingId, title, small = true }: { book
                 <p className="truncate text-sm text-chalk-2">{title}</p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
+                <a href={open.downloadUrl} className="text-sm font-bold text-turf hover:underline">
+                  İndir
+                </a>
                 <a
                   href={open.url}
                   target="_blank"

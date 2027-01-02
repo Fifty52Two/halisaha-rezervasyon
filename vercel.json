@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dub1"]
+  "regions": ["dub1"],
+  "schedules": {
+    "dekont-temizlik": {
+      "schedule": "30 1 * * *",
+      "path": "/api/cron/dekont-temizlik",
+      "requestMethod": "GET"
+    }
+  }
 }

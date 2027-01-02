@@ -1,4 +1,5 @@
 import "server-only";
+import { callRpc } from "@/lib/data/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ReceiptMime } from "@/types";
 
@@ -10,6 +11,8 @@ import type { ReceiptMime } from "@/types";
 const BUCKET = "receipts";
 export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024;
 const LINK_SECONDS = 5 * 60;
+/** Dosyanın saklandığı gün sayısı. Asıl kural veritabanında: receipt_keep() (09_dekont_saklama.sql). */
+export const RECEIPT_KEEP_DAYS = 30;
 
 const EXT: Record<ReceiptMime, string> = {
   "image/jpeg": "jpg",
@@ -45,8 +48,36 @@ export async function removeReceipt(path: string): Promise<void> {
   if (error) console.error("Eski dekont silinemedi:", error.message);
 }
 
-export async function receiptLink(path: string): Promise<string> {
+/** İndirilen dosyanın adı: "dekont-2027-01-03-17.00-Ayse-Yilmaz.pdf". */
+export function receiptFileName(r: { path: string; date: string; time: string; name: string }): string {
+  const name = r.name
+    .replace(/ı/g, "i")
+    .normalize("NFD")
+    .replace(/[^A-Za-z0-9 ]/g, "")
+    .trim()
+    .replace(/ +/g, "-");
+  return `dekont-${r.date}-${r.time.replace(":", ".")}-${name}.${r.path.split(".").pop()}`;
+}
+
+/** Görüntüleme ve indirme bağlantısı (ikisi de 5 dakika geçerli). */
+export async function receiptLinks(path: string, fileName: string): Promise<{ url: string; downloadUrl: string }> {
   const { data, error } = await createAdminClient().storage.from(BUCKET).createSignedUrl(path, LINK_SECONDS);
   if (error || !data) throw new Error(error?.message ?? "signed_url");
-  return data.signedUrl;
+  const download = new URL(data.signedUrl);
+  download.searchParams.set("download", fileName);
+  return { url: data.signedUrl, downloadUrl: download.toString() };
+}
+
+/**
+ * Saklama süresi dolan dekontları ve sahipsiz dosyaları siler. Hangi dosyaların silineceğine veritabanı karar verir.
+ * Önce dosya silinir, sonra kayıt işaretlenir: yarıda kalırsa ertesi gece kaldığı yerden devam eder.
+ */
+export async function purgeOldReceipts(): Promise<number> {
+  const client = createAdminClient();
+  const paths = (await callRpc<string[] | null>(client, "receipts_to_purge", { p_limit: 500 })) ?? [];
+  if (paths.length === 0) return 0;
+  const { error } = await client.storage.from(BUCKET).remove(paths);
+  if (error) throw new Error(error.message);
+  await callRpc<number>(client, "mark_receipts_purged", { p_paths: paths });
+  return paths.length;
 }

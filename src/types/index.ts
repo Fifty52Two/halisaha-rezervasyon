@@ -66,6 +66,7 @@ export interface MyBooking {
   playerCount: number;
   approved: boolean; // false: onay bekliyor (aktifse) ya da istek reddedildi (iptalse)
   receipt: ReceiptInfo | null;
+  receiptPurged: boolean; // dekont yüklenmişti, saklama süresi dolunca dosyası silindi
 }
 
 export interface CancelledBooking {
@@ -112,6 +113,7 @@ export interface AdminSession {
     playerCount: number;
     approved: boolean;
     receiptMime: ReceiptMime | null;
+    receiptPurged: boolean;
   } | null;
 }
 

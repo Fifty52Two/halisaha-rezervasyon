@@ -124,6 +124,7 @@ export async function fetchDay(client: SupabaseClient, date: string): Promise<Ad
         player_count: number | null;
         approved: boolean | null;
         receipt_mime: ReceiptMime | null;
+        receipt_purged: boolean;
       }[] | null
     >(client, "admin_day", { p_date: date })) ?? [];
   return rows.map((r) => ({
@@ -143,6 +144,7 @@ export async function fetchDay(client: SupabaseClient, date: string): Promise<Ad
             playerCount: r.player_count ?? 0,
             approved: Boolean(r.approved),
             receiptMime: r.receipt_mime,
+            receiptPurged: r.receipt_purged,
           }
         : null,
   }));

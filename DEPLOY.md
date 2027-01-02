@@ -5,7 +5,7 @@ Sıra önemli: önce veritabanı, sonra kod.
 
 ## 1. Veritabanı güncellemesi (Supabase)
 
-1. Supabase → SQL Editor'de sırayla `supabase/05_onay_dekont.sql`, `06_telefon_istatistik.sql`, `07_guvenlik.sql` ve `08_once_dekont.sql` dosyalarının tamamını yapıştırıp **her birini tek seferde** çalıştır.
+1. Supabase → SQL Editor'de sırayla `supabase/05_onay_dekont.sql`, `06_telefon_istatistik.sql`, `07_guvenlik.sql`, `08_once_dekont.sql` ve `09_dekont_saklama.sql` dosyalarının tamamını yapıştırıp **her birini tek seferde** çalıştır.
    - Mevcut rezervasyonlar "onaylı" sayılır; yeni istekler admin onayı bekler (Ayarlar → Otomatik onay ile değiştirilebilir).
    - Dekontlar için özel (public olmayan) `receipts` Storage kovası oluşturulur.
 2. Kontrol: Storage → `receipts` kovası görünmeli ve **Public: kapalı** olmalı.
@@ -14,17 +14,19 @@ Sıra önemli: önce veritabanı, sonra kod.
 
 ```bash
 npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY
+openssl rand -hex 32               # CRON_SECRET
 ```
 
 ## 3. Vercel projesi
 
 1. Kodu GitHub'a gönder (`main` korumalı; PR ile).
 2. vercel.com → **Add New → Project** → GitHub deposunu seç → Framework: Next.js (otomatik).
-3. **Settings → Environment Variables** — `.env.example`'daki hepsi. `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY` ve `VAPID_PRIVATE_KEY` **yalnızca Production**; Preview'e verilirse her PR önizlemesi canlı veriye tam yetkiyle erişir:
+3. **Settings → Environment Variables** — `.env.example`'daki hepsi. `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY`, `VAPID_PRIVATE_KEY` ve `CRON_SECRET` **yalnızca Production**; Preview'e verilirse her PR önizlemesi canlı veriye tam yetkiyle erişir:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
    - `BREVO_API_KEY`, `MAIL_FROM`, `FEEDBACK_RECIPIENTS`
    - `NEXT_PUBLIC_APP_URL` = `https://alanadin.com` (sonunda `/` yok)
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:...`)
+   - `CRON_SECRET` (gece çalışan dekont temizliği; tanımlı değilse hiçbir dosya silinmez)
 4. Deploy. `vercel.json` sunucu bölgesini Dublin (`dub1`, Supabase eu-west-1 ile aynı yer) yapar; Supabase projen başka bölgedeyse `regions` satırını ona göre değiştir.
 
 ## 4. Alan adı
@@ -59,3 +61,4 @@ npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVA
 - Onayla → üyeye e-posta gitmeli, takvimde "Saha senin" görünmeli.
 - Rezervasyonlarım → **Dekont yükle** (JPG/PNG/WEBP/PDF, en çok 4 MB) → admin **Dekontlar**'da **Dekontu gör**.
   Dosyalar Supabase Storage'daki özel `receipts` kovasında durur; ayrı sunucu gerekmez.
+- Vercel → Observability → **Schedules** → `dekont-temizlik` → **Run Schedule**: yanıt `200` olmalı. `401` gelirse `CRON_SECRET` eksiktir ya da eklendikten sonra yeniden deploy edilmemiştir.

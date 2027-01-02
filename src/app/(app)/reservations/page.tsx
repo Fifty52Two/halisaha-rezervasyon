@@ -32,6 +32,7 @@ function ReceiptCell({ b }: { b: MyBooking }) {
       </div>
     );
   }
+  if (b.receiptPurged) return <span className="text-sm text-chalk-2">Dekont yüklenmişti</span>;
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {ended(b) && <span className="text-sm font-semibold text-armband">Dekont bekleniyor</span>}
@@ -52,7 +53,7 @@ export default async function ReservationsPage() {
     .filter((b) => b.status === "active" && hoursUntil(b.startsAt) > 0)
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const history = bookings.filter((b) => !upcoming.includes(b));
-  const missing = history.filter((b) => b.status === "active" && b.approved && !b.receipt && ended(b));
+  const missing = history.filter((b) => b.status === "active" && b.approved && !b.receipt && !b.receiptPurged && ended(b));
 
   return (
     <div className="space-y-8">
