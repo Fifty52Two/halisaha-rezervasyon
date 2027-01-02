@@ -5,7 +5,7 @@ Sıra önemli: önce veritabanı, sonra kod.
 
 ## 1. Veritabanı güncellemesi (Supabase)
 
-1. Supabase → SQL Editor'de sırayla `supabase/05_onay_dekont.sql`, `06_telefon_istatistik.sql` ve `07_guvenlik.sql` dosyalarının tamamını yapıştırıp **her birini tek seferde** çalıştır.
+1. Supabase → SQL Editor'de sırayla `supabase/05_onay_dekont.sql`, `06_telefon_istatistik.sql`, `07_guvenlik.sql` ve `08_once_dekont.sql` dosyalarının tamamını yapıştırıp **her birini tek seferde** çalıştır.
    - Mevcut rezervasyonlar "onaylı" sayılır; yeni istekler admin onayı bekler (Ayarlar → Otomatik onay ile değiştirilebilir).
    - Dekontlar için özel (public olmayan) `receipts` Storage kovası oluşturulur.
 2. Kontrol: Storage → `receipts` kovası görünmeli ve **Public: kapalı** olmalı.
@@ -52,6 +52,7 @@ npx web-push generate-vapid-keys   # NEXT_PUBLIC_VAPID_PUBLIC_KEY ve VAPID_PRIVA
 
 ## 6. Yayından sonra kontrol
 
+- Yönetim → Ayarlar: IBAN ve alıcı adını gir, **Önce dekont iste**'yi aç. (IBAN değişikliği son 12 saatte giriş yapmış olmayı ister.)
 - Üye hesabıyla bir saate istek gönder → admin hesabında Yönetim → **İstekler**'de görünmeli.
 - Admin: İstekler sekmesinde **Bildirimleri aç** → yeni istekte telefona/bilgisayara bildirim gelmeli.
   iPhone'da önce Safari → Paylaş → **Ana Ekrana Ekle**, siteyi oradan açıp bildirimi aç.

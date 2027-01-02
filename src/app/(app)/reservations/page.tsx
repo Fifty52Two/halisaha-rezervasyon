@@ -19,9 +19,9 @@ function statusText(b: MyBooking): string {
   return `Oynandı · ${b.playerCount} kişi`;
 }
 
-/** Onaylı rezervasyonun dekont durumu ve düğmeleri. */
+/** Dekont durumu ve düğmeleri: onaylı rezervasyonda her zaman, bekleyen istekte dekontla gönderildiyse. */
 function ReceiptCell({ b }: { b: MyBooking }) {
-  if (b.status !== "active" || !b.approved) return null;
+  if (b.status !== "active" || (!b.approved && !b.receipt)) return null;
   const title = `${dateLong(b.date)}, ${sessionRange(b.time)}`;
   if (b.receipt) {
     return (
@@ -105,7 +105,7 @@ export default async function ReservationsPage() {
                     maxPlayers={settings.maxPlayers}
                   />
                 </div>
-                {b.approved && (
+                {(b.approved || b.receipt) && (
                   <div className="border-t border-line pt-3">
                     <ReceiptCell b={b} />
                   </div>

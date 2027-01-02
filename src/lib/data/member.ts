@@ -10,6 +10,7 @@ interface WeekRow {
   local_time: string;
   starts_at: string;
   is_booked: boolean;
+  is_held: boolean;
   is_closed: boolean;
   closure_reason: string | null;
   my_booking_id: string | null;
@@ -27,6 +28,7 @@ export async function fetchWeek(client: SupabaseClient, weekStart: string): Prom
     startsAt: r.starts_at,
     opensOn: r.opens_on,
     isBooked: r.is_booked,
+    isHeld: r.is_held,
     isClosed: r.is_closed,
     closureReason: r.closure_reason,
     myBookingId: r.my_booking_id,
@@ -87,6 +89,12 @@ interface SettingsRow {
   min_cancel_hours: number;
   max_active_bookings: number;
   auto_approve: boolean | null;
+  require_receipt: boolean;
+  pay_iban: string | null;
+  pay_name: string | null;
+  pay_description: string | null;
+  pay_note: string | null;
+  pay_hold_minutes: number;
 }
 
 export async function fetchSettings(client: SupabaseClient): Promise<Settings> {
@@ -102,11 +110,32 @@ export async function fetchSettings(client: SupabaseClient): Promise<Settings> {
     minCancelHours: r.min_cancel_hours,
     maxActiveBookings: r.max_active_bookings,
     autoApprove: Boolean(r.auto_approve),
+    requireReceipt: r.require_receipt,
+    payIban: r.pay_iban ?? "",
+    payName: r.pay_name ?? "",
+    payDescription: r.pay_description ?? "",
+    payNote: r.pay_note ?? "",
+    payHoldMinutes: r.pay_hold_minutes,
   };
 }
 
-export function bookSession(client: SupabaseClient, sessionId: string, others: string[]) {
-  return callRpc<string>(client, "book_session", { p_session_id: sessionId, p_others: others });
+/** Saha isteği oluşturur; dekont verildiyse aynı işlemde kaydedilir. Dönüş: rezervasyon id. */
+export function bookSession(
+  client: SupabaseClient,
+  sessionId: string,
+  others: string[],
+  receipt?: { path: string; mime: ReceiptMime; size: number }
+) {
+  return callRpc<string>(client, "book_session", {
+    p_session_id: sessionId,
+    p_others: others,
+    ...(receipt && { p_receipt_path: receipt.path, p_receipt_mime: receipt.mime, p_receipt_size: receipt.size }),
+  });
+}
+
+/** Ödeme süresince saati bu kullanıcı için tutar. Dönüş: bitiş zamanı (ISO) ya da tutulamadıysa null. */
+export function holdSession(client: SupabaseClient, sessionId: string, others: string[]) {
+  return callRpc<string | null>(client, "hold_session", { p_session_id: sessionId, p_others: others });
 }
 
 export function updateBookingPlayers(client: SupabaseClient, bookingId: string, others: string[]) {

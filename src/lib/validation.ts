@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTrIban, normalizeIban } from "@/lib/iban";
 import { normalizePhone } from "@/lib/phone";
 
 // Tüm action girdileri sunucuda doğrulanır; istemci doğrulaması sadece kullanıcı kolaylığıdır.
@@ -74,10 +75,18 @@ export const settingsSchema = z
     minCancelHours: z.number().int().min(0).max(72),
     maxActiveBookings: z.number().int().min(0).max(20),
     autoApprove: z.boolean(),
+    requireReceipt: z.boolean(),
+    payIban: z.string().max(50).transform(normalizeIban),
+    payName: z.string().trim().max(100),
+    payDescription: z.string().trim().max(200),
+    payNote: z.string().trim().max(500),
+    payHoldMinutes: z.number().int().min(5).max(60),
   })
   .refine((s) => s.weekdayStart < s.weekdayEnd && s.weekendStart < s.weekendEnd, {
     message: "invalid_hours",
   })
-  .refine((s) => s.minPlayers <= s.maxPlayers, { message: "invalid_player_range" });
+  .refine((s) => s.minPlayers <= s.maxPlayers, { message: "invalid_player_range" })
+  .refine((s) => s.payIban === "" || isValidTrIban(s.payIban), { message: "invalid_iban" })
+  .refine((s) => !s.requireReceipt || (s.payIban !== "" && s.payName.length >= 2), { message: "payment_info_required" });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

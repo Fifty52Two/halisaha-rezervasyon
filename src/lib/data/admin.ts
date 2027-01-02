@@ -183,6 +183,12 @@ export async function updateSettings(client: SupabaseClient, s: SettingsInput): 
     p_min_cancel_hours: s.minCancelHours,
     p_max_active_bookings: s.maxActiveBookings,
     p_auto_approve: s.autoApprove,
+    p_require_receipt: s.requireReceipt,
+    p_pay_iban: s.payIban,
+    p_pay_name: s.payName,
+    p_pay_description: s.payDescription,
+    p_pay_note: s.payNote,
+    p_pay_hold_minutes: s.payHoldMinutes,
   });
   return approved ?? 0;
 }
@@ -216,8 +222,11 @@ function mapContact(r: ContactRow) {
 }
 
 export async function fetchPendingRequests(client: SupabaseClient): Promise<PendingRequest[]> {
-  const rows = (await callRpc<(ContactRow & { requested_at: string })[] | null>(client, "admin_pending_requests")) ?? [];
-  return rows.map((r) => ({ ...mapContact(r), requestedAt: r.requested_at }));
+  const rows = (await callRpc<(ContactRow & { requested_at: string; receipt_mime: ReceiptMime | null })[] | null>(
+      client,
+      "admin_pending_requests"
+    )) ?? [];
+  return rows.map((r) => ({ ...mapContact(r), requestedAt: r.requested_at, receiptMime: r.receipt_mime }));
 }
 
 export async function approveBooking(client: SupabaseClient, bookingId: string) {

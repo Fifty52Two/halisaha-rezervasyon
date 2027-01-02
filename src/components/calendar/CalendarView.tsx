@@ -50,7 +50,7 @@ export default function CalendarView({
           {days.map((d) => {
             const list = byDay.get(d) ?? [];
             const hasMine = list.some((s) => s.myBookingId !== null);
-            const free = list.filter((s) => !s.isBooked && !s.isClosed && new Date(s.startsAt) > new Date(now)).length;
+            const free = list.filter((s) => !s.isBooked && !s.isHeld && !s.isClosed && new Date(s.startsAt) > new Date(now)).length;
             return (
               <JerseyDayChip
                 key={d}

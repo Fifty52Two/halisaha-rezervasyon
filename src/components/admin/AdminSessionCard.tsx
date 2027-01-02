@@ -129,7 +129,7 @@ export default function AdminSessionCard({
             </div>
           </div>
 
-          {b.approved && (
+          {(b.approved || b.receiptMime) && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
               <span className={b.receiptMime ? "font-semibold text-turf" : started ? "font-semibold text-card" : "text-chalk-2"}>
                 {b.receiptMime
